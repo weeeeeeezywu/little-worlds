@@ -361,6 +361,9 @@ export default function App() {
               selectedLightId={selectedLightId}
               onSelectObject={(id) => { setSelectedObjectId(id); setSelectedLightId(null); }}
               onSelectLight={(id) => { setSelectedLightId(id); setSelectedObjectId(null); setActiveTab('lights'); }}
+              onMoveObject={moveObject}
+              isDragging={isDragging}
+              setIsDragging={setIsDragging}
             />
             <div className="viewport-hint">拖动旋转 · 滚轮缩放 · 点击物件编辑</div>
             <div className="viewport-title"><span>✦</span> A LITTLE WORLD FOR {world.recipient || 'YOU'}</div>
