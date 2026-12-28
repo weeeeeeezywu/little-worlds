@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "format": "glb",
+  "assetPolicy": {
+    "commercialUseRequired": true,
+    "allowedLicenses": ["CC0-1.0", "CC-BY-4.0", "CC-BY-3.0"],
+    "disallowedLicenses": ["CC-BY-NC", "CC-BY-NC-SA", "CC-BY-NC-ND", "All Rights Reserved"],
+    "attributionRequiredFor": ["CC-BY-4.0", "CC-BY-3.0"],
+    "verifyBeforeBundling": true
+  },
+  "sources": [
+    { "name": "Poly Haven", "url": "https://polyhaven.com/", "license": "CC0-1.0", "types": ["models", "materials", "HDRI"] },
+    { "name": "ambientCG", "url": "https://ambientcg.com/", "license": "CC0-1.0", "types": ["materials", "textures", "HDRI"] },
+    { "name": "Kenney Assets", "url": "https://kenney.nl/assets", "license": "verify-per-pack", "types": ["props", "environment", "buildings"] },
+    { "name": "Quaternius", "url": "https://quaternius.com/", "license": "verify-per-pack", "types": ["stylized-models", "nature", "buildings"] },
+    { "name": "Khronos glTF Sample Assets", "url": "https://github.com/KhronosGroup/glTF-Sample-Assets", "license": "verify-per-asset", "types": ["glb", "gltf", "materials", "animation"] }
+  ],
+  "assets": []
+}
