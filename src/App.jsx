@@ -74,7 +74,7 @@ function Pebbles({points}) {
 }
 function GrassTuft({position,color='#9ab18a',scale=1}) {
  return <group position={position} scale={scale}>
-  {[0,1,2].map(i=><mesh key={i} position={[(i-1)*.045,.11,0]} rotation:[0,0,(i-1)*-.25]} castShadow><coneGeometry args={[.045,.24,5]}/><meshStandardMaterial color={color} roughness={1}/></mesh>)}
+  {[0,1,2].map(i=><mesh key={i} position={[(i-1)*.045,.11,0]} rotation={[0,0,(i-1)*-.25]}} castShadow><coneGeometry args={[.045,.24,5]}/><meshStandardMaterial color={color} roughness={1}/></mesh>)}
  </group>;
 }
 function Tree({position,scale=1,color='#315f52',type='pine'}) {
@@ -144,7 +144,7 @@ function Lantern({position=[0,1.2,0],color='#ffd38c'}) {
  useFrame(({clock})=>{if(ref.current)ref.current.intensity=1.2+Math.sin(clock.elapsedTime*2)*.18;});
  return <group position={position}>
   <mesh position={[0,.45,0]}><cylinderGeometry args={[.025,.04,.9,8]}/><meshStandardMaterial color="#735b46"/></mesh>
-  <mesh position={[0,.92,0]}><boxGeometry args={[.22,.23,.22]}/><meshStandardMaterial color="#a88c69" metalness:.35/></mesh>
+  <mesh position={[0,.92,0]}><boxGeometry args={[.22,.23,.22]}/><meshStandardMaterial color="#a88c69" metalness={.35}/></mesh>
   <mesh position={[0,.92,0]}><boxGeometry args={[.14,.15,.14]}/><meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.8} transparent opacity={.85}/></mesh>
   <pointLight ref={ref} position={[0,.95,0]} color={color} intensity={1.3} distance={2}/>
  </group>;
@@ -197,7 +197,7 @@ function Lighthouse() {
   <mesh position={[0,1.28,0]}><cylinderGeometry args={[.26,.26,.2,16]}/><meshStandardMaterial color="#a95f5b"/></mesh>
   <mesh position={[0,1.45,0]}><sphereGeometry args={[.13,16,16]}/><meshStandardMaterial color="#ffe6a4" emissive="#ffd27b" emissiveIntensity={3}/></mesh>
   <group ref={ref} position={[0,1.43,0]}><pointLight color="#ffd58c" intensity={2.4} distance={5}/></group>
-  <mesh position={[0,1.06,.205]}><boxGeometry args={[.13,.17,.02]}/><meshStandardMaterial color="#86b4bf" emissive="#6aa7b8" emissiveIntensity:.45/></mesh>
+  <mesh position={[0,1.06,.205]}><boxGeometry args={[.13,.17,.02]}/><meshStandardMaterial color="#86b4bf" emissive="#6aa7b8" emissiveIntensity={.45}/></mesh>
  </group>;
 }
 function MemoryMarker({item,onSelect,active}) {
@@ -224,10 +224,10 @@ function SceneContent({template,onSelect,selected}) {
   <Water color={palette.water}/>
   <Terrain grass={palette.grass} rock={palette.rock}/>
   {moon?<><Arch/><TreeCluster variant="moon"/><DetailScatter kind="flowers"/><Bench position={[-.8,1.14,.9]}/><Lantern position={[-1.55,1.14,.45]} color="#d9d9ff"/><Path points={[[-1.6,1.13,1.25],[-.8,1.13,1.35],[.1,1.13,1.15],[.8,1.13,.7]]} color="#c4c1b5" radius={.09}/></>
-   :post?<><Mailbox/><House position={[-.75,1.15,.15]} wall="#e7d5b7" roof="#bd8172"/><TreeCluster/><DetailScatter/><Fence position={[-1.4,1.14,.4]} rotation:.5 length:.8/><Bench position={[.3,1.14,.95]}/><Path points={[[-1.8,1.13,.9],[-1.25,1.13,1.25],[-.4,1.13,1.35],[.45,1.13,.95]]} color="#d8c9a7"/></>
+   :post?<><Mailbox/><House position={[-.75,1.15,.15]} wall="#e7d5b7" roof="#bd8172"/><TreeCluster/><DetailScatter/><Fence position={[-1.4,1.14,.4]} rotation={.5} length:.8/><Bench position={[.3,1.14,.95]}/><Path points={[[-1.8,1.13,.9],[-1.25,1.13,1.25],[-.4,1.13,1.35],[.45,1.13,.95]]} color="#d8c9a7"/></>
    :light?<><Lighthouse/><House position={[-.75,1.15,.15]} wall="#e9ddc6" roof="#a9675e"/><TreeCluster/><DetailScatter/><Dock/><Boat/><Path points={[[-1.7,1.13,1.1],[-.9,1.13,1.35],[.1,1.13,1.3],[.55,1.13,1.8]]} color="#c9b58c"/><Lantern position={[-1.55,1.14,-.1]}/></>
-   :<><House/><TreeCluster/><DetailScatter/><Dock/><Boat/><Swing position={[-1.55,1.14,-.35]}/><Bench position={[.35,1.14,.85]}/><Fence position={[-1.35,1.14,.75]} rotation:-.3 length:.7/><Path points={[[-1.6,1.13,1.1],[-1.15,1.13,1.3],[-.45,1.13,1.15],[.15,1.13,.8],[.8,1.13,.45]]}/><Pebbles points={[[-1.7,1.13,.9],[-1.45,1.13,1.35],[-.8,1.13,1.48],[.1,1.13,1.42],[.7,1.13,1.1]]}/></>}
-  {memories.map(item=><MemoryMarker key={item.id} item={{...item,position:[item.position[0],item.position[1]+(moon?.15:0),item.position[2]]}} onSelect={onSelect} active={selected?.id===item.id}/>)}
+   :<><House/><TreeCluster/><DetailScatter/><Dock/><Boat/><Swing position={[-1.55,1.14,-.35]}/><Bench position={[.35,1.14,.85]}/><Fence position={[-1.35,1.14,.75]} rotation={-.3} length:.7/><Path points={[[-1.6,1.13,1.1],[-1.15,1.13,1.3],[-.45,1.13,1.15],[.15,1.13,.8],[.8,1.13,.45]]}/><Pebbles points={[[-1.7,1.13,.9],[-1.45,1.13,1.35],[-.8,1.13,1.48],[.1,1.13,1.42],[.7,1.13,1.1]]}/></>}
+  {memories.map(item=><MemoryMarker key={item.id} item={{...item,position:[item.position[0],item.position[1]+(moon ? .15 : 0),item.position[2]]}} onSelect={onSelect} active={selected?.id===item.id}/>)}
   <ContactShadows position={[0,-.36,0]} opacity={.3} scale={10} blur={2.6} far={3}/>
   <OrbitControls makeDefault minDistance={5.6} maxDistance={11.5} minPolarAngle={.55} maxPolarAngle={1.38} enablePan={false} autoRotate autoRotateSpeed={.16}/>
  </>;
