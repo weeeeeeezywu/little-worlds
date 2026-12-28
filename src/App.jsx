@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { ContactShadows, Float, Html, OrbitControls, Sparkles, Stars, TransformControls } from '@react-three/drei';
+import { Float, Html, OrbitControls, Sparkles, Stars } from '@react-three/drei';
 import * as THREE from 'three';
 
 const THEMES = [
@@ -111,71 +111,60 @@ function IslandTerrain({ land }) {
 
 function SceneObject({ item, selected, onSelect, onMove, onDragging }) {
   const objectRef = useRef();
-  const common = { color: item.color, roughness: 0.85 };
+  const dragRef = useRef({ active: false, plane: new THREE.Plane(), offset: new THREE.Vector3(), startY: 0, moved: false });
+  const common = { color: item.color, roughness: 0.88 };
   let model = null;
   if (item.kind === 'tree') {
-    model = (
-      <group>
-        <mesh position={[0, 0.28, 0]} castShadow><cylinderGeometry args={[0.055, 0.09, 0.55, 8]} /><meshStandardMaterial color="#795b43" /></mesh>
-        {[0.58, 0.88, 1.15].map((height, index) => (
-          <mesh key={height} position={[0, height, 0]} castShadow>
-            <coneGeometry args={[0.39 - index * 0.075, 0.72 - index * 0.06, 9]} />
-            <meshStandardMaterial {...common} color={item.color} flatShading />
-          </mesh>
-        ))}
-      </group>
-    );
+    model = <group><mesh position={[0, 0.28, 0]}><cylinderGeometry args={[0.055, 0.09, 0.55, 7]} /><meshStandardMaterial color="#795b43" /></mesh>{[0.58, 0.88, 1.15].map((height, index) => <mesh key={height} position={[0, height, 0]}><coneGeometry args={[0.39 - index * 0.075, 0.72 - index * 0.06, 8]} /><meshStandardMaterial {...common} flatShading /></mesh>)}</group>;
   } else if (item.kind === 'flower') {
-    model = (
-      <group>
-        <mesh position={[0, 0.18, 0]}><cylinderGeometry args={[0.018, 0.025, 0.36, 6]} /><meshStandardMaterial color="#63845d" /></mesh>
-        {[0, 1, 2, 3, 4].map((index) => (
-          <mesh key={index} position={[Math.cos(index * Math.PI * 0.4) * 0.09, 0.4, Math.sin(index * Math.PI * 0.4) * 0.09]} scale={[0.075, 0.04, 0.055]}>
-            <sphereGeometry args={[1, 12, 10]} /><meshStandardMaterial {...common} />
-          </mesh>
-        ))}
-        <mesh position={[0, 0.42, 0]}><sphereGeometry args={[0.045, 12, 10]} /><meshStandardMaterial color="#f6df9c" /></mesh>
-      </group>
-    );
+    model = <group><mesh position={[0, 0.18, 0]}><cylinderGeometry args={[0.018, 0.025, 0.36, 6]} /><meshStandardMaterial color="#63845d" /></mesh>{[0, 1, 2, 3, 4].map((index) => <mesh key={index} position={[Math.cos(index * Math.PI * 0.4) * 0.09, 0.4, Math.sin(index * Math.PI * 0.4) * 0.09]} scale={[0.075, 0.04, 0.055]}><sphereGeometry args={[1, 10, 8]} /><meshStandardMaterial {...common} /></mesh>)}<mesh position={[0, 0.42, 0]}><sphereGeometry args={[0.045, 10, 8]} /><meshStandardMaterial color="#f6df9c" /></mesh></group>;
   } else if (item.kind === 'rock') {
-    model = <mesh castShadow><dodecahedronGeometry args={[0.38, 1]} /><meshStandardMaterial {...common} flatShading /></mesh>;
+    model = <mesh><dodecahedronGeometry args={[0.38, 0]} /><meshStandardMaterial {...common} flatShading /></mesh>;
   } else if (item.kind === 'lantern') {
-    model = (
-      <group>
-        <mesh position={[0, 0.42, 0]}><cylinderGeometry args={[0.025, 0.04, 0.84, 8]} /><meshStandardMaterial color="#795d46" /></mesh>
-        <mesh position={[0, 0.88, 0]}><boxGeometry args={[0.24, 0.25, 0.24]} /><meshStandardMaterial color="#9a8060" metalness={0.25} /></mesh>
-        <mesh position={[0, 0.88, 0]}><boxGeometry args={[0.15, 0.16, 0.15]} /><meshStandardMaterial color={item.color} emissive={item.color} emissiveIntensity={1.8} /></mesh>
-        <pointLight position={[0, 0.9, 0]} color={item.color} intensity={0.8} distance={2.2} />
-      </group>
-    );
+    model = <group><mesh position={[0, 0.42, 0]}><cylinderGeometry args={[0.025, 0.04, 0.84, 7]} /><meshStandardMaterial color="#795d46" /></mesh><mesh position={[0, 0.88, 0]}><boxGeometry args={[0.24, 0.25, 0.24]} /><meshStandardMaterial color="#9a8060" metalness={0.2} /></mesh><mesh position={[0, 0.88, 0]}><boxGeometry args={[0.15, 0.16, 0.15]} /><meshStandardMaterial color={item.color} emissive={item.color} emissiveIntensity={1.4} /></mesh><pointLight position={[0, 0.9, 0]} color={item.color} intensity={0.45} distance={1.8} /></group>;
   } else if (item.kind === 'cottage') {
-    model = (
-      <group>
-        <mesh position={[0, 0.38, 0]} castShadow><boxGeometry args={[0.86, 0.68, 0.72]} /><meshStandardMaterial {...common} /></mesh>
-        <mesh position={[0, 0.78, 0]} rotation={[0, Math.PI / 4, 0]} castShadow><coneGeometry args={[0.73, 0.62, 4]} /><meshStandardMaterial color="#a9675e" roughness={0.9} /></mesh>
-        <mesh position={[0.22, 0.43, 0.37]}><planeGeometry args={[0.18, 0.25]} /><meshStandardMaterial color="#ffc66f" emissive="#ffc66f" emissiveIntensity={1.6} /></mesh>
-        <mesh position={[0, 0.25, 0.38]}><boxGeometry args={[0.2, 0.38, 0.04]} /><meshStandardMaterial color="#795642" /></mesh>
-      </group>
-    );
+    model = <group><mesh position={[0, 0.38, 0]}><boxGeometry args={[0.86, 0.68, 0.72]} /><meshStandardMaterial {...common} /></mesh><mesh position={[0, 0.78, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[0.73, 0.62, 4]} /><meshStandardMaterial color="#a9675e" roughness={0.9} /></mesh><mesh position={[0.22, 0.43, 0.37]}><planeGeometry args={[0.18, 0.25]} /><meshStandardMaterial color="#ffc66f" emissive="#ffc66f" emissiveIntensity={1.2} /></mesh><mesh position={[0, 0.25, 0.38]}><boxGeometry args={[0.2, 0.38, 0.04]} /><meshStandardMaterial color="#795642" /></mesh></group>;
   } else {
-    model = <mesh><octahedronGeometry args={[0.42, 1]} /><meshStandardMaterial color={item.color} emissive={item.color} emissiveIntensity={0.5} metalness={0.35} roughness={0.2} /></mesh>;
+    model = <mesh><octahedronGeometry args={[0.42, 0]} /><meshStandardMaterial color={item.color} emissive={item.color} emissiveIntensity={0.35} metalness={0.25} roughness={0.25} /></mesh>;
   }
-
-  return (
-    <group
-      ref={objectRef}
-      position={item.position}
-      rotation={[0, item.rotation, 0]}
-      scale={item.scale}
-      onClick={(event) => { event.stopPropagation(); onSelect(item.id); }}
-    >
-      {model}
-      {selected && <mesh position={[0, 0.04, 0]}><ringGeometry args={[0.55, 0.59, 32]} /><meshBasicMaterial color="#f4d59c" side={THREE.DoubleSide} /></mesh>}
-      {selected && <TransformControls object={objectRef} mode="translate" space="world" size={0.8} onMouseDown={() => onDragging(true)} onMouseUp={() => { if (objectRef.current) onMove(item.id, objectRef.current.position.toArray()); onDragging(false); }} />}
-    </group>
-  );
+  const finishDrag = (event) => {
+    const drag = dragRef.current;
+    if (!drag.active) return;
+    drag.active = false;
+    try { event.target.releasePointerCapture(event.pointerId); } catch (error) {}
+    if (drag.moved && objectRef.current) onMove(item.id, objectRef.current.position.toArray());
+    onDragging(false);
+  };
+  return <group ref={objectRef} position={item.position} rotation={[0, item.rotation, 0]} scale={item.scale}
+    onPointerDown={(event) => {
+      event.stopPropagation();
+      onSelect(item.id);
+      const drag = dragRef.current;
+      const normal = event.camera.getWorldDirection(new THREE.Vector3());
+      drag.plane.setFromNormalAndCoplanarPoint(normal, event.point);
+      drag.startY = objectRef.current.position.y;
+      drag.offset.copy(objectRef.current.position).sub(event.point);
+      drag.active = true;
+      drag.moved = false;
+      try { event.target.setPointerCapture(event.pointerId); } catch (error) {}
+      onDragging(true);
+    }}
+    onPointerMove={(event) => {
+      const drag = dragRef.current;
+      if (!drag.active || !objectRef.current) return;
+      const hit = new THREE.Vector3();
+      if (!event.ray.intersectPlane(drag.plane, hit)) return;
+      const nextX = hit.x + drag.offset.x;
+      const nextZ = hit.z + drag.offset.z;
+      if (Math.abs(nextX - objectRef.current.position.x) + Math.abs(nextZ - objectRef.current.position.z) > 0.003) drag.moved = true;
+      objectRef.current.position.set(THREE.MathUtils.clamp(nextX, -3.2, 3.2), drag.startY, THREE.MathUtils.clamp(nextZ, -3.2, 3.2));
+    }}
+    onPointerUp={finishDrag} onPointerCancel={finishDrag}
+    onClick={(event) => { event.stopPropagation(); if (!dragRef.current.moved) onSelect(item.id); }}>
+    {model}
+    {selected && <mesh position={[0, 0.04, 0]}><ringGeometry args={[0.55, 0.59, 24]} /><meshBasicMaterial color="#f4d59c" side={THREE.DoubleSide} /></mesh>}
+  </group>;
 }
-
 function FloatingLight({ item, active, onSelect }) {
   return (
     <Float speed={1.4} rotationIntensity={0.12} floatIntensity={0.16}>
@@ -204,16 +193,16 @@ function WorldScene({ world, selectedObjectId, selectedLightId, onSelectObject, 
       <color attach="background" args={[background]} />
       <fog attach="fog" args={[background, 7, 19 + world.environment.fog * 16]} />
       <ambientLight intensity={world.environment.time === 'day' ? 1.1 : 0.65} />
-      <directionalLight position={[-4, 8, 5]} intensity={world.environment.time === 'day' ? 2.1 : 1.8} color={world.environment.time === 'day' ? '#fff0d5' : '#d4dcff'} castShadow shadow-mapSize={[1024, 1024]} />
+      <directionalLight position={[-4, 8, 5]} intensity={world.environment.time === 'day' ? 2.1 : 1.8} color={world.environment.time === 'day' ? '#fff0d5' : '#d4dcff'} castShadow shadow-mapSize={[512, 512]} />
       <directionalLight position={[4, 3, -5]} intensity={0.55} color="#8dc5d2" />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.42, 0]}>
         <circleGeometry args={[9, 96]} />
         <meshStandardMaterial color={world.environment.water} roughness={0.25} metalness={0.2} />
       </mesh>
       <IslandTerrain land={world.environment.land} />
-      {world.environment.weather === 'snow' && <Sparkles count={75} scale={[8, 5, 8]} size={2.2} speed={0.25} color="#eaf4ff" />}
-      {world.environment.weather === 'stars' && <Stars radius={42} depth={25} count={1500} factor={2.3} fade speed={0.2} />}
-      {world.environment.weather === 'clear' && <Sparkles count={42} scale={[8, 4, 8]} size={1.8} speed={0.2} color={theme.accent} />}
+      {world.environment.weather === 'snow' && <Sparkles count={24} scale={[8, 5, 8]} size={2.2} speed={0.25} color="#eaf4ff" />}
+      {world.environment.weather === 'stars' && <Stars radius={42} depth={25} count={420} factor={2.3} fade speed={0.2} />}
+      {world.environment.weather === 'clear' && <Sparkles count={18} scale={[8, 4, 8]} size={1.8} speed={0.2} color={theme.accent} />}
       {world.objects.map((item) => <SceneObject key={item.id} item={item} selected={item.id === selectedObjectId} onSelect={onSelectObject} onMove={onMoveObject} onDragging={setIsDragging} />)}
       {world.memories.filter((item) => item.visible).map((item) => <FloatingLight key={item.id} item={item} active={item.id === selectedLightId} onSelect={onSelectLight} />)}
       <OrbitControls makeDefault enabled={!isDragging} minDistance={5.5} maxDistance={11.5} minPolarAngle={0.5} maxPolarAngle={1.4} enablePan={false} autoRotate={!selectedObjectId && !selectedLightId && !isDragging} autoRotateSpeed={0.13} />
@@ -223,7 +212,7 @@ function WorldScene({ world, selectedObjectId, selectedLightId, onSelectObject, 
 
 function WorldCanvas(props) {
   return (
-    <Canvas dpr={[1, 1.25]} camera={{ position: [5.8, 4.8, 7.4], fov: 40 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
+    <Canvas dpr={1} camera={{ position: [5.8, 4.8, 7.4], fov: 40 }} gl={{ antialias: false, powerPreference: 'high-performance' }}>
       <WorldScene {...props} />
     </Canvas>
   );
