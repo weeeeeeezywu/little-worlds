@@ -129,7 +129,7 @@ function Dock({position=[.25,1.02,1.75]}) {
  return <group position={position} rotation={[0,.08,0]}>
   {Array.from({length:6},(_,i)=><mesh key={i} position={[0,.03,i*.15]} castShadow><boxGeometry args={[.78,.085,.13]}/><meshStandardMaterial color={i%2?'#a17d5d':'#bd956c'}/></mesh>)}
   {[-.34,.34].map(x=><mesh key={x} position={[x,-.2,.38]}><cylinderGeometry args={[.055,.065,.55,8]}/><meshStandardMaterial color="#775c48"/></mesh>)}
-  <Fence position={[0,.1,.15]} rotation={0} length=.72/>
+  <Fence position={[0,.1,.15]} rotation={0} length={.72}/>
  </group>;
 }
 function Boat({position=[1.45,.1,2.4]}) {
