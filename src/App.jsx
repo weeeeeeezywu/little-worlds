@@ -74,7 +74,7 @@ function Pebbles({points}) {
 }
 function GrassTuft({position,color='#9ab18a',scale=1}) {
  return <group position={position} scale={scale}>
-  {[0,1,2].map(i=><mesh key={i} position={[(i-1)*.045,.11,0]} rotation={[0,0,(i-1)*-.25]}} castShadow><coneGeometry args={[.045,.24,5]}/><meshStandardMaterial color={color} roughness={1}/></mesh>)}
+  {[0,1,2].map(i=><mesh key={i} position={[(i-1)*.045,.11,0]} rotation={[0,0,(i-1)*-.25]} castShadow><coneGeometry args={[.045,.24,5]}/><meshStandardMaterial color={color} roughness={1}/></mesh>)}
  </group>;
 }
 function Tree({position,scale=1,color='#315f52',type='pine'}) {
