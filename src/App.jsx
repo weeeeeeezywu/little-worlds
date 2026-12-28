@@ -171,7 +171,7 @@ function SceneObject({ item, selected, onSelect, onMove, onDragging }) {
     >
       {model}
       {selected && <mesh position={[0, 0.04, 0]}><ringGeometry args={[0.55, 0.59, 32]} /><meshBasicMaterial color="#f4d59c" side={THREE.DoubleSide} /></mesh>}
-      {selected && <TransformControls object={objectRef} mode="translate" space="world" size={0.8} onMouseDown={() => onDragging(true)} onMouseUp={() => onDragging(false)} onObjectChange={() => { if (objectRef.current) onMove(item.id, objectRef.current.position.toArray()); }} />}
+      {selected && <TransformControls object={objectRef} mode="translate" space="world" size={0.8} onMouseDown={() => onDragging(true)} onMouseUp={() => { if (objectRef.current) onMove(item.id, objectRef.current.position.toArray()); onDragging(false); }} />}
     </group>
   );
 }
@@ -211,12 +211,11 @@ function WorldScene({ world, selectedObjectId, selectedLightId, onSelectObject, 
         <meshStandardMaterial color={world.environment.water} roughness={0.25} metalness={0.2} />
       </mesh>
       <IslandTerrain land={world.environment.land} />
-      {world.environment.weather === 'snow' && <Sparkles count={180} scale={[8, 5, 8]} size={2.2} speed={0.25} color="#eaf4ff" />}
+      {world.environment.weather === 'snow' && <Sparkles count={75} scale={[8, 5, 8]} size={2.2} speed={0.25} color="#eaf4ff" />}
       {world.environment.weather === 'stars' && <Stars radius={42} depth={25} count={1500} factor={2.3} fade speed={0.2} />}
-      {world.environment.weather === 'clear' && <Sparkles count={80} scale={[8, 4, 8]} size={1.8} speed={0.2} color={theme.accent} />}
+      {world.environment.weather === 'clear' && <Sparkles count={42} scale={[8, 4, 8]} size={1.8} speed={0.2} color={theme.accent} />}
       {world.objects.map((item) => <SceneObject key={item.id} item={item} selected={item.id === selectedObjectId} onSelect={onSelectObject} onMove={onMoveObject} onDragging={setIsDragging} />)}
       {world.memories.filter((item) => item.visible).map((item) => <FloatingLight key={item.id} item={item} active={item.id === selectedLightId} onSelect={onSelectLight} />)}
-      <ContactShadows position={[0, -0.39, 0]} opacity={0.32} scale={10} blur={2.6} far={3} />
       <OrbitControls makeDefault enabled={!isDragging} minDistance={5.5} maxDistance={11.5} minPolarAngle={0.5} maxPolarAngle={1.4} enablePan={false} autoRotate={!selectedObjectId && !selectedLightId && !isDragging} autoRotateSpeed={0.13} />
     </>
   );
@@ -224,7 +223,7 @@ function WorldScene({ world, selectedObjectId, selectedLightId, onSelectObject, 
 
 function WorldCanvas(props) {
   return (
-    <Canvas shadows dpr={[1, 1.5]} camera={{ position: [5.8, 4.8, 7.4], fov: 40 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
+    <Canvas dpr={[1, 1.25]} camera={{ position: [5.8, 4.8, 7.4], fov: 40 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
       <WorldScene {...props} />
     </Canvas>
   );
