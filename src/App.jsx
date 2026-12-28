@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { ContactShadows, Float, Html, OrbitControls, Sparkles, Stars } from '@react-three/drei';
+import { ContactShadows, Float, Html, OrbitControls, Sparkles, Stars, TransformControls } from '@react-three/drei';
 import * as THREE from 'three';
 
 const THEMES = [
@@ -109,7 +109,8 @@ function IslandTerrain({ land }) {
   );
 }
 
-function SceneObject({ item, selected, onSelect }) {
+function SceneObject({ item, selected, onSelect, onMove, onDragging }) {
+  const objectRef = useRef();
   const common = { color: item.color, roughness: 0.85 };
   let model = null;
   if (item.kind === 'tree') {
@@ -162,6 +163,7 @@ function SceneObject({ item, selected, onSelect }) {
 
   return (
     <group
+      ref={objectRef}
       position={item.position}
       rotation={[0, item.rotation, 0]}
       scale={item.scale}
@@ -169,6 +171,7 @@ function SceneObject({ item, selected, onSelect }) {
     >
       {model}
       {selected && <mesh position={[0, 0.04, 0]}><ringGeometry args={[0.55, 0.59, 32]} /><meshBasicMaterial color="#f4d59c" side={THREE.DoubleSide} /></mesh>}
+      {selected && <TransformControls object={objectRef} mode="translate" space="world" size={0.8} onMouseDown={() => onDragging(true)} onMouseUp={() => onDragging(false)} onObjectChange={() => { if (objectRef.current) onMove(item.id, objectRef.current.position.toArray()); }} />}
     </group>
   );
 }
@@ -193,7 +196,7 @@ function FloatingLight({ item, active, onSelect }) {
   );
 }
 
-function WorldScene({ world, selectedObjectId, selectedLightId, onSelectObject, onSelectLight }) {
+function WorldScene({ world, selectedObjectId, selectedLightId, onSelectObject, onSelectLight, onMoveObject, isDragging, setIsDragging }) {
   const theme = THEMES.find((item) => item.id === world.themeId) || THEMES[0];
   const background = world.environment.time === 'day' ? '#a9c8cf' : theme.sky;
   return (
@@ -211,10 +214,10 @@ function WorldScene({ world, selectedObjectId, selectedLightId, onSelectObject, 
       {world.environment.weather === 'snow' && <Sparkles count={180} scale={[8, 5, 8]} size={2.2} speed={0.25} color="#eaf4ff" />}
       {world.environment.weather === 'stars' && <Stars radius={42} depth={25} count={1500} factor={2.3} fade speed={0.2} />}
       {world.environment.weather === 'clear' && <Sparkles count={80} scale={[8, 4, 8]} size={1.8} speed={0.2} color={theme.accent} />}
-      {world.objects.map((item) => <SceneObject key={item.id} item={item} selected={item.id === selectedObjectId} onSelect={onSelectObject} />)}
+      {world.objects.map((item) => <SceneObject key={item.id} item={item} selected={item.id === selectedObjectId} onSelect={onSelectObject} onMove={onMoveObject} onDragging={setIsDragging} />)}
       {world.memories.filter((item) => item.visible).map((item) => <FloatingLight key={item.id} item={item} active={item.id === selectedLightId} onSelect={onSelectLight} />)}
       <ContactShadows position={[0, -0.39, 0]} opacity={0.32} scale={10} blur={2.6} far={3} />
-      <OrbitControls makeDefault minDistance={5.5} maxDistance={11.5} minPolarAngle={0.5} maxPolarAngle={1.4} enablePan={false} autoRotate autoRotateSpeed={0.13} />
+      <OrbitControls makeDefault enabled={!isDragging} minDistance={5.5} maxDistance={11.5} minPolarAngle={0.5} maxPolarAngle={1.4} enablePan={false} autoRotate={!selectedObjectId && !selectedLightId && !isDragging} autoRotateSpeed={0.13} />
     </>
   );
 }
@@ -237,6 +240,7 @@ export default function App() {
   const [selectedObjectId, setSelectedObjectId] = useState(null);
   const [activeTab, setActiveTab] = useState('world');
   const [showPreview, setShowPreview] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const theme = THEMES.find((item) => item.id === world.themeId) || THEMES[0];
   const selectedLight = world.memories.find((item) => item.id === selectedLightId) || null;
   const selectedObject = world.objects.find((item) => item.id === selectedObjectId) || null;
@@ -247,6 +251,7 @@ export default function App() {
     ...current,
     memories: current.memories.map((item) => item.id === selectedLightId ? { ...item, [key]: value } : item)
   }));
+  const moveObject = (id, position) => updateWorld((current) => ({ ...current, objects: current.objects.map((item) => item.id === id ? { ...item, position } : item) }));
   const updateObject = (key, value) => updateWorld((current) => ({
     ...current,
     objects: current.objects.map((item) => item.id === selectedObjectId ? { ...item, [key]: value } : item)
