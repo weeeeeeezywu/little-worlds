@@ -33,3 +33,5 @@ npm run preview
 - Open the final letter.
 
 This is a front-end visual prototype. It does not yet upload photos, store private greeting cards, process payments, or send messages. Replace the primitive scene assets with polished GLB models before production.
+
+Every push to `main` automatically rebuilds and deploys the preview through GitHub Actions.
