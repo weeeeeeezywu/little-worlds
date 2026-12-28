@@ -202,7 +202,7 @@ function SceneContent({ template, onSelect, selected }) {
         {[-.2,.35,1.0].map((x,i)=><Flower key={i} position={[x,1.15,1.35]} color={i%2?'#e8b6c7':'#f0d59b'} scale={.65}/>)}
       </>}
     </group>
-    {memories.map(item=><MemoryMarker key={item.id} item={{...item, position:[item.position[0],item.position[1]+(isMoon?.15:0),item.position[2]]}} onSelect={onSelect} active={selected?.id===item.id}/>)}
+    {memories.map(item=><MemoryMarker key={item.id} item={{...item, position:[item.position[0],item.position[1]+(isMoon ? 0.15 : 0),item.position[2]]}} onSelect={onSelect} active={selected?.id===item.id}/>)}
     <ContactShadows position={[0,-.28,0]} opacity={.27} scale={9} blur={2.8} far={3}/>
     <OrbitControls makeDefault minDistance={5.6} maxDistance={11.5} minPolarAngle={.55} maxPolarAngle={1.38} enablePan={false} autoRotate autoRotateSpeed={.22} />
   </>;
